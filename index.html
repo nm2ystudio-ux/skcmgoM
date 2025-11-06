@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ms" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SKCMgo — SmartDash v4.2.3 (Virtual School Layout)</title>
+<meta name="color-scheme" content="light dark">
+<style>
+/* =========================
+   THEME & TOKENS
+   ========================= */
+:root{
+  --bg:#f5f7fb; --ink:#0b1324; --muted:#6b7280; --card:#ffffff; --line:#e5e9f5;
+  --accent:#2563eb; --accent-2:#7c3aed; --good:#16a34a; --warn:#f59e0b; --bad:#ef4444;
+  --pill:#eef2ff; --chip:#f2f7ff; --radius:14px; --gap:16px;
+}
+[data-theme="dark"]{
+  --bg:#0d1117; --ink:#e6edf3; --muted:#9aa7b0; --card:#111827; --line:#1f2937;
+  --pill:#1f2533; --chip:#131a24; --accent:#3b82f6; --accent-2:#8b5cf6;
+}
+
+/* =========================
+   RESET & BASE
+   ========================= */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Noto Sans",Arial}
+img{max-width:100%;display:block}
+a{color:inherit}
+button{border:0;background:transparent;color:inherit}
+hr{border:0;border-top:1px solid var(--line);margin:var(--gap) 0}
+
+/* =========================
+   APP SHELL
+   ========================= */
+.appbar{
+  position:sticky;top:0;z-index:10;
+  padding:18px var(--gap);
+  background:linear-gradient(160deg,#0f2747 0%,#1f3e6e 60%,#254b85 100%);
+  color:#fff;border-bottom:1px solid rgba(255,255,255,.12);
+  display:flex;align-items:center;gap:12px;justify-content:space-between;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .logo{
+  width:36px;height:36px;border-radius:50%;
+  display:grid;place-items:center;background:#fff1;border:2px solid #ffffff33;
+}
+.brand h1{font-size:18px;margin:0}
+.appbar .actions{display:flex;align-items:center;gap:8px}
+.appbar .chip{padding:6px 10px;border-radius:999px;background:#ffffff1a;font-size:12px}
+.theme-toggle{cursor:pointer;padding:8px 10px;border-radius:10px;background:#ffffff1a}
+
+/* =========================
+   GRID LAYOUT
+   ========================= */
+.wrap{padding:22px var(--gap)}
+.grid{
+  display:grid;gap:18px;
+  grid-template-columns: 280px 1fr 360px;
+  grid-template-areas:
+    "upcoming upcoming upcoming"
+    "left center right"
+    "left bottom bottom";
+}
+@media (max-width:1100px){
+  .grid{
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "upcoming"
+      "left"
+      "center"
+      "right"
+      "bottom";
+  }
+}
+
+/* =========================
+   CARDS
+   ========================= */
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:0 6px 18px rgba(0,0,0,.04);
+}
+.card .hd{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.card .bd{padding:14px 16px}
+.kbd{font:600 12px/1.2 ui-monospace,Consolas,monospace;background:var(--pill);padding:3px 6px;border-radius:7px}
+
+/* =========================
+   UPCOMING EVENTS
+   ========================= */
+.upcoming{grid-area:upcoming;padding-top:8px}
+.row-scroll{
+  display:flex;gap:14px;overflow:auto;padding-bottom:6px;scroll-snap-type:x proximity;
+}
+.event{
+  min-width:320px;scroll-snap-align:start;
+  display:grid;gap:10px;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;padding:14px;box-shadow:0 6px 16px rgba(0,0,0,.05);
+}
+.event .meta{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}
+.avatars{display:flex}
+.avatars img{width:22px;height:22px;border-radius:50%;border:2px solid var(--card);margin-left:-8px}
+.badge{padding:4px 8px;border-radius:999px;background:var(--pill);font-size:12px}
+
+/* =========================
+   LEFT: COUNTER & EXAMS
+   ========================= */
+.left{grid-area:left;display:grid;gap:18px}
+.counter{
+  display:grid;place-items:center;padding:22px 16px;text-align:center;
+}
+.counter .big{font-size:44px;font-weight:800}
+.progress-list{display:grid;gap:10px}
+.progress{
+  display:grid;gap:6px;border:1px dashed var(--line);padding:10px;border-radius:12px;background:var(--chip)
+}
+.progress .bar{height:8px;background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  border-radius:999px;transform-origin:left;transform:scaleX(var(--val,0));transition:transform .5s ease}
+.progress .top{display:flex;justify-content:space-between}
+
+/* =========================
+   CENTER: CALENDAR TIMELINE
+   ========================= */
+.center{grid-area:center}
+.timeline{position:relative;padding-left:16px}
+.timeline::before{
+  content:"";position:absolute;left:8px;top:0;bottom:0;width:2px;background:var(--line);
+}
+.slot{
+  display:grid;grid-template-columns:86px 1fr;gap:12px;margin:12px 0;align-items:flex-start
+}
+.time{color:var(--muted)}
+.slot .pill{display:inline-flex;align-items:center;gap:8px;background:var(--pill);padding:10px 12px;border-radius:12px}
+
+/* =========================
+   RIGHT: CLASSES
+   ========================= */
+.right{grid-area:right;display:grid;gap:18px}
+.classes .grid4{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px
+}
+@media (max-width:700px){
+  .classes .grid4{grid-template-columns:repeat(2,1fr)}
+}
+.classpill{
+  height:76px;border-radius:14px;display:grid;place-items:center;font-weight:600;
+  background:var(--chip);border:1px solid var(--line)
+}
+
+/* =========================
+   BOTTOM: STATS CHART
+   ========================= */
+.bottom{grid-area:bottom}
+.chart-box{padding:8px 16px 20px}
+canvas{width:100%;height:220px}
+
+/* small helpers */
+.list-clean{list-style:none;margin:0;padding:0}
+.sub{color:var(--muted);font-size:12px}
+.tag{font-size:11px;padding:4px 8px;border-radius:999px;background:var(--pill)}
+</style>
+</head>
+<body>
+  <header class="appbar">
+    <div class="brand">
+      <div class="logo">🎓</div>
+      <div>
+        <h1 style="margin:0">SKCMgo — SmartDash</h1>
+        <div class="sub">Virtual School layout · v4.2.3</div>
+      </div>
+    </div>
+    <div class="actions">
+      <span class="chip" id="todayChip">—</span>
+      <button class="theme-toggle" id="themeBtn" title="Tukar tema">🌓</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="upcoming">
+      <div class="hd" style="color:#fff">
+        <div style="font-weight:600">Upcoming events</div>
+        <div class="tag" style="background:#ffffff22;color:#fff">Demo data</div>
+      </div>
+      <div class="row-scroll" id="upcomingRow"></div>
+    </section>
+
+    <section class="grid">
+      <!-- LEFT -->
+      <div class="left">
+        <div class="card counter">
+          <div class="sub">Days to holiday</div>
+          <div class="big" id="dayCounter">—</div>
+          <div class="sub" id="holidayName">Cuti Penggal 1</div>
+        </div>
+
+        <div class="card">
+          <div class="hd"><strong>Exams</strong><span class="sub">Your progress</span></div>
+          <div class="bd">
+            <div class="progress-list" id="examList"></div>
+            <div style="margin-top:10px;display:flex;justify-content:flex-end">
+              <button class="kbd" id="seeAllBtn">See all</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CENTER -->
+      <div class="center">
+        <div class="card">
+          <div class="hd">
+            <strong>Calendar</strong>
+            <div class="sub" id="calCount">0 events today</div>
+          </div>
+          <div class="bd">
+            <div class="timeline" id="timeline"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="right">
+        <div class="card classes">
+          <div class="hd"><strong>Your Classes</strong><span class="sub">Master volleyball class</span></div>
+          <div class="bd">
+            <div class="grid4" id="classGrid"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd"><strong>Statistics</strong><span class="sub">All marks · <span id="markMode">A &gt;= 80</span></span></div>
+          <div class="chart-box">
+            <canvas id="chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM (wide) -->
+      <div class="bottom">
+        <div class="card">
+          <div class="hd"><strong>Notes</strong><span class="sub">Integrasi SKCMgo</span></div>
+          <div class="bd">
+            <ul class="list-clean">
+              <li>• Struktur dan gaya meniru papan pemuka contoh, namun kod ini <b>100% vanilla</b> (tiada library).</li>
+              <li>• Tukar data demo di bahagian <span class="kbd">SAMPLE DATA</span> mengikut sumber SKCMgo (CSV / API).</li>
+              <li>• Kaunter “Days to holiday” akan auto-kira berdasarkan tarikh yang ditetapkan.</li>
+              <li>• Graf menggunakan <span class="kbd">&lt;canvas&gt;</span> dan fungsi kecil tanpa bergantung pada Chart.js.</li>
+              <li>• Sangat mudah untuk ditambah tab HEM, Akademik, SSDM dsb pada seksyen tambahan bawah ini.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<script>
+/* ==========================================================
+   === SAMPLE DATA (boleh diganti CSV/endpoint) ===
+   ========================================================== */
+const DATA = {
+  holiday:{
+    name:"Cuti Pertengahan Penggal 1",
+    date:"2025-11-20" // YYYY-MM-DD
+  },
+  upcoming:[
+    {
+      title:"Roma Theatre",
+      time:"09:30 - 11:45 AM",
+      blurb:"Tayangan adaptasi klasik Shakespeare. Refleksi nilai murni & konflik.",
+      tags:["Trip","Literature"],
+      avatars:["https://i.pravatar.cc/40?img=1","https://i.pravatar.cc/40?img=2","https://i.pravatar.cc/40?img=3"]
+    },
+    {
+      title:"Flower Gallery",
+      time:"All day",
+      blurb:"Lawatan galeri bunga – lebih 3,400 spesies dirungkai.",
+      tags:["Science","Botany"],
+      avatars:["https://i.pravatar.cc/40?img=4","https://i.pravatar.cc/40?img=7","https://i.pravatar.cc/40?img=8"]
+    },
+    {
+      title:"Volleyball",
+      time:"08:00 - 10:00 AM",
+      blurb:"Latihan intensif 3x seminggu. Fokus asas & koordinasi.",
+      tags:["Sports","Team"],
+      avatars:["https://i.pravatar.cc/40?img=11","https://i.pravatar.cc/40?img=13","https://i.pravatar.cc/40?img=15"]
+    }
+  ],
+  exams:[
+    {name:"Biology", progress:0.25},
+    {name:"History", progress:0.75},
+    {name:"English", progress:0.50}
+  ],
+  calendar:[
+    {time:"08:00", title:"Biology", room:"Lab 2"},
+    {time:"09:10", title:"French", room:"B-104"},
+    {time:"10:20", title:"Geography", room:"A-403"},
+    {time:"12:30", title:"Basketball", room:"Court (outdoor)"}
+  ],
+  classes:[
+    {name:"Japan Culture"}, {name:"Veggie Lovers"}, {name:"Master Volleyball"}, {name:"Class 2C"}
+  ],
+  stats:{
+    months:["Sep","Oct","Nov","Dec","Jan","Feb","Mar","Apr","May"],
+    marksA:[18,22,25,21,24,26,23,27,25],
+    marksBelowC:[3,4,2,5,4,3,4,2,3]
+  }
+};
+
+/* ==========================================================
+   Utilities
+   ========================================================== */
+const $ = sel => document.querySelector(sel);
+const el = (tag, attrs={}, ...kids)=>{
+  const n = document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs)){
+    if(k==="class") n.className = v;
+    else if(k==="style") n.style.cssText = v;
+    else n.setAttribute(k,v);
+  }
+  for(const k of kids){
+    if(k==null) continue;
+    n.append(k.nodeType? k : document.createTextNode(k));
+  }
+  return n;
+};
+const fmtToday = ()=> new Date().toLocaleDateString('ms-MY',
+                    {weekday:'long', day:'2-digit', month:'short', year:'numeric'});
+
+/* ==========================================================
+   Render — AppBar
+   ========================================================== */
+$('#todayChip').textContent = fmtToday();
+const themeBtn = $('#themeBtn');
+themeBtn.addEventListener('click', ()=>{
+  const cur = document.documentElement.getAttribute('data-theme');
+  const nxt = cur==='dark' ? 'light':'dark';
+  document.documentElement.setAttribute('data-theme',nxt);
+  try{ localStorage.setItem('skcm_theme',nxt);}catch(e){}
+});
+try{
+  const saved = localStorage.getItem('skcm_theme');
+  if(saved) document.documentElement.setAttribute('data-theme',saved);
+}catch(e){}
+
+/* ==========================================================
+   Render — Upcoming Events
+   ========================================================== */
+const upcRow = $('#upcomingRow');
+DATA.upcoming.forEach(ev=>{
+  const e = el('div',{class:'event'},
+    el('div',{class:'meta'}, '🕒 ', ev.time),
+    el('div',{style:'font-weight:700;font-size:16px'}, ev.title),
+    el('div',{class:'sub'}, ev.blurb),
+    el('div',{class:'meta'},
+      ...ev.tags.map(t=> el('span',{class:'badge'}, t))
+    ),
+    el('div',{class:'avatars'},
+      ...ev.avatars.map(src=> el('img',{src,alt:'avatar'}))
+    )
+  );
+  upcRow.appendChild(e);
+});
+
+/* ==========================================================
+   Render — Counter to Holiday
+   ========================================================== */
+(function(){
+  const d = new Date(DATA.holiday.date+"T00:00:00");
+  const now = new Date();
+  const diff = Math.max(0, Math.ceil((d - now)/86400000));
+  $('#dayCounter').textContent = diff;
+  $('#holidayName').textContent = DATA.holiday.name;
+})();
+
+/* ==========================================================
+   Render — Exams progress
+   ========================================================== */
+const exWrap = $('#examList');
+DATA.exams.forEach(x=>{
+  const row = el('div',{class:'progress',style:`--val:${x.progress}`},
+    el('div',{class:'top'},
+      el('div',{}, x.name),
+      el('div',{class:'sub'}, Math.round(x.progress*100)+'%')
+    ),
+    el('div',{class:'bar'})
+  );
+  exWrap.appendChild(row);
+});
+$('#seeAllBtn').addEventListener('click',()=> alert('Demo: paparkan senarai penuh peperiksaan.'));
+
+/* ==========================================================
+   Render — Calendar timeline
+   ========================================================== */
+const tline = $('#timeline');
+$('#calCount').textContent = `${DATA.calendar.length} events today`;
+DATA.calendar.forEach(item=>{
+  const node = el('div',{class:'slot'},
+    el('div',{class:'time'}, item.time),
+    el('div',{class:'pill'}, '📘 ', el('b',{}, item.title), ' · ', el('span',{class:'sub'}, item.room))
+  );
+  tline.appendChild(node);
+});
+
+/* ==========================================================
+   Render — Classes
+   ========================================================== */
+const cgrid = $('#classGrid');
+const colors = ['#e9efff','#fef3f2','#eefdf3','#f5f3ff','#f0fdf9','#fff7ed'];
+DATA.classes.forEach((c,i)=>{
+  cgrid.appendChild(el('div',{class:'classpill',style:`background:${colors[i%colors.length]};border:1px solid var(--line)`}, c.name));
+});
+
+/* ==========================================================
+   Render — Stats (vanilla canvas)
+   ========================================================== */
+(function(){
+  const cv = document.getElementById('chart');
+  const ctx = cv.getContext('2d');
+  const W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = W * devicePixelRatio; cv.height = H * devicePixelRatio;
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+  ctx.clearRect(0,0,W,H);
+
+  // Axes
+  ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--line');
+  ctx.beginPath(); ctx.moveTo(40,10); ctx.lineTo(40,H-30); ctx.lineTo(W-10,H-30); ctx.stroke();
+
+  const labels = DATA.stats.months;
+  const seriesA = DATA.stats.marksA;
+  const seriesB = DATA.stats.marksBelowC;
+  const maxY = Math.max(...seriesA, ...seriesB) + 4;
+
+  const xStep = (W-70)/labels.length;
+  // grid + labels
+  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--muted');
+  ctx.font = "12px system-ui";
+  labels.forEach((m,i)=>{
+    const x = 40 + xStep*i + xStep/2;
+    ctx.fillText(m, x-10, H-12);
+    ctx.strokeStyle = "rgba(0,0,0,0.06)";
+    ctx.beginPath(); ctx.moveTo(x, 12); ctx.lineTo(x, H-30); ctx.stroke();
+  });
+
+  // helper draw bar
+  function bar(x, y, w, h, fill){
+    ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x,y,w,h,6); ctx.fill();
+  }
+  // colors follow theme
+  const style = getComputedStyle(document.documentElement);
+  const cA = style.getPropertyValue('--accent').trim();
+  const cB = style.getPropertyValue('--warn').trim();
+
+  // draw stacks (A = top mark, B = below C)
+  labels.forEach((_,i)=>{
+    const baseX = 40 + xStep*i + xStep/2 - 10;
+    const hA = (seriesA[i]/maxY) * (H-60);
+    const hB = (seriesB[i]/maxY) * (H-60);
+    const yA = (H-30) - hA;
+    const yB = (H-30) - hA - hB - 6;
+
+    bar(baseX, yA, 20, hA, cA);                // main bar
+    bar(baseX+24, (H-30)-hB, 10, hB, cB);      // side bar (below C)
+  });
+
+  // legend
+  ctx.fillStyle = style.getPropertyValue('--ink');
+  ctx.fillRect(W-190,14,10,10); ctx.fillStyle=cA; ctx.fillRect(W-190,14,10,10);
+  ctx.fillStyle=style.getPropertyValue('--ink'); ctx.fillText("Marks A & above", W-175,24);
+  ctx.fillStyle=cB; ctx.fillRect(W-60,14,10,10);
+  ctx.fillStyle=style.getPropertyValue('--ink'); ctx.fillText("Below C", W-45,24);
+})();
+
+/* ==========================================================
+   Hook for future: CSV / API injection
+   ----------------------------------------------------------
+   - Gantikan DATA.* daripada fetch() / FileReader() untuk
+     integrasi iHADIR, HEM, Akademik, SSDM dan lain-lain.
+   - Kekalkan id elemen; hanya panggil renderer semula.
+   ========================================================== */
+</script>
+</body>
+</html>
